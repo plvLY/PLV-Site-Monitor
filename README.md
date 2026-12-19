@@ -2,7 +2,7 @@
 
 PLV Site Monitor 是面向个人使用的网站访问统计与站点管理系统。首期以 Netlify Serverless 为主要部署方向，支持一个超级管理员管理多个站点，统计 PV、UV、Sessions、Bounce Rate 等指标，并提供 Overview、Trends、Pages、Sources、Devices、Locations 六个统计页面。
 
-> **当前项目状态：** T-04 各专项任务均已完成验收，当前正在进行 T-04-FINAL Dashboard 整体验收收尾，尚未正式关闭。BUG-001、BUG-002、T-04-13、T-04-14、T-04-15 均已验收通过。T-05 已有真实数据链路进展，但尚未整体验收；T-06 正式部署必须等待 T-04、T-05 全部验收通过。详细进度见 `doc/PLV-Site-Monitor-项目开发进度与BUG汇总.md`。
+> **当前项目状态：** T-04 各专项任务均已完成验收，当前正在进行 T-04-FINAL Dashboard 整体验收收尾，尚未正式关闭。BUG-001、BUG-002、T-04-13、T-04-14、T-04-15 均已验收通过。T-05 已有真实数据链路进展，但尚未整体验收；T-06 正式部署必须等待 T-04、T-05 全部验收通过。
 
 ## 目录结构
 
@@ -100,4 +100,6 @@ BUG-001、BUG-002 已正式关闭，不再属于当前未解决问题。
 - **T-05：** 真实数据链路仍有剩余任务待核对和完成，尚未整体验收。
 - **T-06：** 正式部署尚未开始，必须等待 T-04、T-05 验收通过。
 
-完整任务状态请参阅 `doc/PLV-Site-Monitor-项目开发进度与BUG汇总.md`。
+## License
+
+本项目采用 [MIT License](LICENSE) 授权，详见仓库根目录的 `LICENSE` 文件。
