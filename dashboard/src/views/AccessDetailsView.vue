@@ -28,13 +28,30 @@ const errorMessage = ref('')
 const recordsData = ref<AccessRecordItem[]>([])
 const recordsMeta = ref<AccessRecordsResponse | null>(null)
 
+function toQueryString(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
 const queryParams = computed(() => {
-  const siteId = route.query.site_id as string | undefined ?? store.siteId
-  const range = route.query.range as string | undefined
-  const start = route.query.start as string | undefined
-  const end = route.query.end as string | undefined
-  const dimension = route.query.dimension as string | undefined
-  const dimensionKey = route.query.dimension_key as string | undefined
+  const siteId = toQueryString(route.query.site_id) || store.siteId
+  const range = toQueryString(route.query.range) || undefined
+  const start = toQueryString(route.query.start) || undefined
+  const end = toQueryString(route.query.end) || undefined
+  const dimension = toQueryString(route.query.dimension) || undefined
+
+  let dimensionKey = toQueryString(route.query.dimension_key) || undefined
+
+  // 地域维度通过独立参数传递，避免 URL 中直接出现 | 被网关或代理处理
+  if (!dimensionKey && dimension === 'location') {
+    const country = toQueryString(route.query.country)
+    const region = toQueryString(route.query.region)
+    const city = toQueryString(route.query.city)
+    const parts = [country, region, city]
+
+    if (parts.some((part) => part.length > 0)) {
+      dimensionKey = parts.join('|')
+    }
+  }
 
   return {
     site_id: siteId,
@@ -44,6 +61,27 @@ const queryParams = computed(() => {
     dimension,
     dimension_key: dimensionKey,
   }
+})
+
+const dimensionValueText = computed(() => {
+  const { dimension, dimension_key: dimensionKey } = queryParams.value
+
+  if (!dimensionKey) {
+    return ''
+  }
+
+  if (dimension !== 'location') {
+    return dimensionKey
+  }
+
+  const [country, region, city] = dimensionKey.split('|')
+  const parts: string[] = []
+
+  if (country) parts.push(formatCountry(country))
+  if (region) parts.push(formatRegion(region))
+  if (city) parts.push(formatCity(city, region))
+
+  return parts.length > 0 ? parts.join(' / ') : dimensionKey
 })
 
 const dimensionLabel = computed(() => {
@@ -251,7 +289,7 @@ void loadAccessRecords()
       <div class="access-detail-title">
         <span class="access-detail-dimension">
           {{ dimensionLabel }}：
-          <strong>{{ route.query.dimension_key }}</strong>
+          <strong>{{ dimensionValueText }}</strong>
         </span>
       </div>
     </div>

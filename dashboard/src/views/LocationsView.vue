@@ -54,19 +54,15 @@ function viewDetailLocation(
   region: string | null,
   city: string | null,
 ) {
-  const dimensionKey = [
-    countryCode ?? '',
-    region ?? '',
-    city ?? '',
-  ].join('|')
-
   router.push({
     name: 'access-details',
     query: {
       site_id: store.siteId,
       range: store.dateRange,
       dimension: 'location',
-      dimension_key: dimensionKey,
+      country: countryCode ?? '',
+      region: region ?? '',
+      city: city ?? '',
     },
   })
 }
