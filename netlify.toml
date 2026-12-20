@@ -4,6 +4,7 @@
   functions = "netlify/functions"
 
 [dev]
+  framework = "vite"
   port = 8888
   targetPort = 5173
   command = "npm --prefix dashboard run dev -- --host 127.0.0.1"

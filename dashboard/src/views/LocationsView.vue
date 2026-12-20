@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import PageContainer from '../components/common/PageContainer.vue'
 import { apiClient, ApiClientError } from '../services/api/client'
 import { useAppStore } from '../stores/app'
@@ -10,6 +11,11 @@ import {
   isAnalyticsMetaValid,
   isPaginationMetaValid,
 } from '../utils/analytics-meta'
+import {
+  formatCountry,
+  formatRegion,
+  formatCity,
+} from '../utils/location-zh'
 import type {
   LocationSortBy,
   LocationsMeta,
@@ -30,14 +36,40 @@ interface LocationsQueryResult {
 const sortOptions: SortOption[] = [
   { label: 'PV', value: 'pv' },
   { label: 'UV', value: 'uv' },
-  { label: '国家代码', value: 'country_code' },
+  { label: '国家', value: 'country_code' },
   { label: '地区', value: 'region' },
   { label: '城市', value: 'city' },
 ]
 
 const store = useAppStore()
+const router = useRouter()
 
 const currentPage = ref(1)
+
+/**
+ * 跳转到指定地域的访问详情页。
+ */
+function viewDetailLocation(
+  countryCode: string | null,
+  region: string | null,
+  city: string | null,
+) {
+  const dimensionKey = [
+    countryCode ?? '',
+    region ?? '',
+    city ?? '',
+  ].join('|')
+
+  router.push({
+    name: 'access-details',
+    query: {
+      site_id: store.siteId,
+      range: store.dateRange,
+      dimension: 'location',
+      dimension_key: dimensionKey,
+    },
+  })
+}
 const pageSize = ref(10)
 const sortBy = ref<LocationSortBy>('pv')
 const sortOrder = ref<'asc' | 'desc'>('desc')
@@ -320,21 +352,7 @@ function getSortIndicator(field: LocationSortBy): string {
   return sortOrder.value === 'asc' ? '↑' : '↓'
 }
 
-/**
- * 地理位置字段为空时显示“未知”。
- */
-function formatLocation(value: string | null): string {
-  const normalized = value?.trim()
-  return normalized || '未知'
-}
 
-/**
- * 国家代码展示统一大写。
- */
-function formatCountryCode(value: string | null): string {
-  const normalized = value?.trim()
-  return normalized ? normalized.toUpperCase() : '未知'
-}
 </script>
 
 <template>
@@ -452,7 +470,7 @@ function formatCountryCode(value: string | null): string {
                     :disabled="loading"
                     @click="changeSort('country_code')"
                   >
-                    国家代码
+                    国家
                     <span>
                       {{ getSortIndicator('country_code') }}
                     </span>
@@ -518,6 +536,8 @@ function formatCountryCode(value: string | null): string {
                     </span>
                   </button>
                 </th>
+
+                <th class="actions-column">操作</th>
               </tr>
             </thead>
 
@@ -539,17 +559,32 @@ function formatCountryCode(value: string | null): string {
                 </td>
 
                 <td class="country-cell">
-                  <span>
-                    {{ formatCountryCode(item.country_code) }}
-                  </span>
+                  <span>{{ formatCountry(item.country_code) }}</span>
                 </td>
 
                 <td class="location-cell">
-                  {{ formatLocation(item.region) }}
+                  {{ formatRegion(item.region) }}
                 </td>
 
                 <td class="location-cell">
-                  {{ formatLocation(item.city) }}
+                  {{ formatCity(item.city, item.region) }}
+                </td>
+
+                <td class="actions-cell">
+                  <button
+                    type="button"
+                    class="detail-button"
+                    :title="'查看该地域的访问详情'"
+                    @click="
+                      viewDetailLocation(
+                        item.country_code,
+                        item.region,
+                        item.city,
+                      )
+                    "
+                  >
+                    详情
+                  </button>
                 </td>
 
                 <td class="metric-cell">
@@ -775,6 +810,31 @@ function formatCountryCode(value: string | null): string {
   color: #475569;
   border-bottom: 1px solid #f1f5f9;
   font-size: 13px;
+}
+
+.actions-cell {
+  width: 110px;
+  text-align: right;
+}
+
+.detail-button {
+  padding: 4px 10px;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.detail-button:hover {
+  color: #0f9488;
+  border-color: #14b8a6;
+  background: #eafaf7;
+}
+
+.detail-button:active {
+  background: #e2f2f0;
 }
 
 .locations-table tbody tr:last-child td {

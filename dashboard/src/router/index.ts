@@ -85,6 +85,15 @@ const router = createRouter({
           },
         },
         {
+          path: 'access-details',
+          name: 'access-details',
+          component: () => import('../views/AccessDetailsView.vue'),
+          meta: {
+            title: '访问详情',
+            description: '查看选定维度下的访问明细记录。',
+          },
+        },
+        {
           path: 'settings',
           name: 'settings',
           component: () => import('../views/SettingsView.vue'),

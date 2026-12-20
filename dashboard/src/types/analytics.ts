@@ -150,6 +150,54 @@ export interface LocationsMeta
 }
 
 // ==============================
+// Access Records (每个 ID 访问详情)
+// ==============================
+
+export type AccessRecordDimension =
+  | 'page_path'
+  | 'browser'
+  | 'os'
+  | 'referrer_host'
+  | 'utm_source'
+  | 'utm_medium'
+  | 'utm_campaign'
+  | 'location'
+
+export interface AccessRecordItem {
+  event_id: string
+  page_path: string
+  page_title: string | null
+  referrer_host: string | null
+  utm_source: string | null
+  occurred_at: string
+  visitor_key: string
+  session_key: string
+  browser: string | null
+  os: string | null
+  device_type: string | null
+  country_code: string | null
+  region: string | null
+  city: string | null
+}
+
+export interface AccessRecordsResponse {
+  items: AccessRecordItem[]
+  total: number
+  page: number
+  page_size: number
+  total_pages: number
+}
+
+export interface AccessRecordsMeta
+  extends AnalyticsBaseMeta,
+    PaginationMeta {
+  dimension: AccessRecordDimension
+  dimension_key: string
+  sort_by: 'occurred_at'
+  sort_order: SortOrder
+}
+
+// ==============================
 // Devices
 // ==============================
 

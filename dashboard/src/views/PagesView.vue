@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import PageContainer from '../components/common/PageContainer.vue'
 import { apiClient } from '../services/api/client'
 import { useAppStore } from '../stores/app'
@@ -17,6 +18,22 @@ import type {
 } from '../types/analytics'
 
 const store = useAppStore()
+const router = useRouter()
+
+/**
+ * 跳转到指定页面路径的访问详情页。
+ */
+function viewDetailPage(dimensionKey: string) {
+  router.push({
+    name: 'access-details',
+    query: {
+      site_id: store.siteId,
+      range: store.dateRange,
+      dimension: 'page_path',
+      dimension_key: dimensionKey,
+    },
+  })
+}
 
 const currentPage = ref(1)
 const pageSize = ref(10)
@@ -370,6 +387,14 @@ function getSortIndicator(field: PageSortBy): string {
                   <span :title="item.page_path">
                     {{ item.page_path }}
                   </span>
+                  <button
+                    type="button"
+                    class="detail-button"
+                    :title="'查看该页面的访问详情'"
+                    @click="viewDetailPage(item.page_path)"
+                  >
+                    详情
+                  </button>
                 </td>
 
                 <td class="metric-cell">
@@ -667,6 +692,28 @@ function getSortIndicator(field: PageSortBy): string {
   font-weight: 550;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.detail-button {
+  margin-left: 8px;
+  padding: 2px 8px;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.detail-button:hover {
+  color: #0f9488;
+  border-color: #14b8a6;
+  background: #eafaf7;
+}
+
+.detail-button:active {
+  background: #e2f2f0;
 }
 
 .metric-cell {

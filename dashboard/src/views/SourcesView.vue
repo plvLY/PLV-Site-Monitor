@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import PageContainer from '../components/common/PageContainer.vue'
 import { useSourcesData } from '../composables/useSourcesData'
 import { useAppStore } from '../stores/app'
@@ -15,6 +16,22 @@ interface DimensionConfig {
 }
 
 const store = useAppStore()
+const router = useRouter()
+
+/**
+ * 跳转到指定来源维度的访问详情页。
+ */
+function viewDetailSource(dimension: SourceDimension, dimensionKey: string) {
+  router.push({
+    name: 'access-details',
+    query: {
+      site_id: store.siteId,
+      range: store.dateRange,
+      dimension,
+      dimension_key: dimensionKey,
+    },
+  })
+}
 
 const rangeLabel = computed(() =>
   getAnalyticsRangeLabel(store.dateRange),
@@ -206,6 +223,20 @@ function changeDimensionPage(
                       <span :title="getSourceName(config.key, item.source)">
                         {{ getSourceName(config.key, item.source) }}
                       </span>
+
+                      <button
+                        type="button"
+                        class="detail-button"
+                        :title="'查看该来源维度的访问详情'"
+                        @click="
+                          viewDetailSource(
+                            config.key as SourceDimension,
+                            getSourceName(config.key, item.source),
+                          )
+                        "
+                      >
+                        详情
+                      </button>
                     </td>
 
                     <td class="metric-cell">
@@ -483,6 +514,28 @@ function changeDimensionPage(
   color: #475569;
   border-bottom: 1px solid #f1f5f9;
   font-size: 12px;
+}
+
+.detail-button {
+  margin-left: 8px;
+  padding: 2px 8px;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.detail-button:hover {
+  color: #0f9488;
+  border-color: #14b8a6;
+  background: #eafaf7;
+}
+
+.detail-button:active {
+  background: #e2f2f0;
 }
 
 .sources-table tbody tr:last-child td {
