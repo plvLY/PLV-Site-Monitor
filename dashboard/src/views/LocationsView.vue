@@ -570,6 +570,14 @@ function getSortIndicator(field: LocationSortBy): string {
                   {{ formatCity(item.city, item.region) }}
                 </td>
 
+                <td class="metric-cell">
+                  {{ item.pv.toLocaleString() }}
+                </td>
+
+                <td class="metric-cell">
+                  {{ item.uv.toLocaleString() }}
+                </td>
+
                 <td class="actions-cell">
                   <button
                     type="button"
@@ -585,14 +593,6 @@ function getSortIndicator(field: LocationSortBy): string {
                   >
                     详情
                   </button>
-                </td>
-
-                <td class="metric-cell">
-                  {{ item.pv.toLocaleString() }}
-                </td>
-
-                <td class="metric-cell">
-                  {{ item.uv.toLocaleString() }}
                 </td>
               </tr>
             </tbody>

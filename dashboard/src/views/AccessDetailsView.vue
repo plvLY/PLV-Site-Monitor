@@ -20,7 +20,7 @@ const route = useRoute()
 const router = useRouter()
 
 const currentPage = ref(1)
-const pageSize = ref(20)
+const pageSize = ref(10)
 
 const loading = ref(false)
 const errorMessage = ref('')
@@ -212,12 +212,13 @@ function changePage(page: number) {
 }
 
 function goBack() {
-  const referrer = document.referrer
-  if (referrer) {
-    router.go(-1)
-  } else {
-    router.push('/overview')
+  // 优先返回上一页（如来源列表），直接进入本页时才回到总览
+  if (typeof window !== 'undefined' && window.history.state?.back) {
+    router.back()
+    return
   }
+
+  router.push('/overview')
 }
 
 // 初始加载
@@ -297,8 +298,6 @@ void loadAccessRecords()
             <th>页面路径</th>
             <th>页面标题</th>
             <th>来源域名</th>
-            <th>访客 ID</th>
-            <th>会话 ID</th>
             <th>浏览器 / 设备</th>
             <th>操作系统</th>
             <th>地域</th>
@@ -316,8 +315,6 @@ void loadAccessRecords()
             <td class="referrer-cell">
               {{ item.referrer_host ?? '直接访问' }}
             </td>
-            <td class="id-cell">{{ item.visitor_key }}</td>
-            <td class="id-cell">{{ item.session_key }}</td>
             <td class="device-cell">
               {{
                 item.browser ?? '未知'
@@ -560,13 +557,6 @@ void loadAccessRecords()
 
 .referrer-cell {
   min-width: 130px;
-}
-
-.id-cell {
-  min-width: 120px;
-  font-size: 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    monospace;
 }
 
 .device-cell {
